@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seconds Ceramics</title>
+  <link rel="icon" href="uploads/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #FDF8EE;
+      color: #2a1a4e;
+      overflow-x: hidden;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(-4deg); }
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+      50% { opacity: 0.5; transform: scale(1.3) rotate(20deg); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    @keyframes ticker {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      60% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    @keyframes bounce-in {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.15); opacity: 1; }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .fade-in { opacity: 0; transition: opacity 0.7s ease, transform 0.7s ease; transform: translateY(24px); }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: #FDF8EE;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 40px;
+      box-shadow: 0 3px 0 #2a1a4e;
+    }
+    .nav-logo img { height: 44px; }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-links a {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 15px;
+      color: #2a1a4e;
+      text-decoration: none;
+      background: rgba(123,92,245,0.1);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .nav-links a:hover {
+      background: #7B5CF5;
+      color: white;
+      border-color: #2a1a4e;
+      transform: translateY(-2px);
+    }
+
+    /* ANNOUNCEMENT */
+    .announcement {
+      background: #F5B731;
+      border-bottom: 3px solid #2a1a4e;
+      overflow: hidden;
+      padding: 10px 0;
+    }
+    .ticker-wrap { display: flex; }
+    .ticker-item {
+      white-space: nowrap;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 18px;
+      color: #2a1a4e;
+      animation: ticker 48s linear infinite;
+      padding-right: 60px;
+    }
+    .ticker-star { margin: 0 10px; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      background: #FDF8EE;
+      padding: 80px 40px 60px;
+      text-align: center;
+      overflow: hidden;
+      min-height: 90vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .hero-bg-shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.12;
+    }
+    .hero-logo {
+      width: min(440px, 80vw);
+      margin-bottom: 32px;
+      animation: float 4s ease-in-out infinite;
+      filter: drop-shadow(0 8px 24px rgba(123,92,245,0.3));
+      cursor: pointer;
+    }
+    .hero-logo:hover { animation: wiggle 0.4s ease-in-out; }
+    .hero-tagline {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(32px, 5vw, 68px);
+      color: #2a1a4e;
+      line-height: 1.15;
+      max-width: 780px;
+      text-wrap: pretty;
+    }
+    .hero-tagline .accent { color: #7B5CF5; }
+    .hero-tagline .accent2 { color: #F5B731; }
+    .hero-sub {
+      font-size: 20px;
+      color: #5a4a7a;
+      margin-top: 16px;
+      font-weight: 600;
+      max-width: 520px;
+    }
+    .hero-cta {
+      margin-top: 36px;
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    }
+    .btn {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 18px;
+      padding: 14px 36px;
+      border-radius: 999px;
+      border: 3px solid #2a1a4e;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 4px 4px 0 #2a1a4e;
+    }
+    .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 #2a1a4e; }
+    .btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #2a1a4e; }
+    .btn-purple { background: #7B5CF5; color: white; }
+    .btn-yellow { background: #F5B731; color: #2a1a4e; }
+    .btn-outline { background: transparent; color: #2a1a4e; }
+    .btn-white { background: white; color: #2a1a4e; }
+
+    .sparkle-deco {
+      position: absolute;
+      animation: sparkle 2.5s ease-in-out infinite;
+    }
+    .floaty-circle {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatB 5s ease-in-out infinite;
+    }
+
+    /* SECTION GENERIC */
+    section { padding: 80px 40px; }
+    .section-label {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #7B5CF5;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 1.1;
+    }
+
+    /* ABOUT */
+    .about {
+      background: #7B5CF5;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .about .section-label { color: #F5B731; }
+    .about .section-title { color: white; }
+    .about-body {
+      font-size: 18px;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.9);
+      margin-top: 20px;
+    }
+    .about-body p + p { margin-top: 16px; }
+    .about-callout {
+      background: #F5B731;
+      color: #2a1a4e;
+      border-radius: 24px;
+      border: 3px solid #2a1a4e;
+      padding: 32px;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 22px;
+      line-height: 1.5;
+      box-shadow: 6px 6px 0 #2a1a4e;
+      position: relative;
+    }
+    .about-callout .quote-mark {
+      font-size: 72px;
+      line-height: 0.6;
+      color: rgba(42,26,78,0.2);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    /* GALLERY */
+    .gallery { background: #FDF8EE; }
+    .gallery-inner { max-width: 1200px; margin: 0 auto; }
+    .gallery-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .gallery-item {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #2a1a4e;
+      aspect-ratio: 1;
+      background: #e8e0ff;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 4px 4px 0 #2a1a4e;
+    }
+    .gallery-item:hover { transform: translate(-3px,-3px) rotate(-1deg); box-shadow: 7px 7px 0 #2a1a4e; }
+    .gallery-item:nth-child(2) { background: #fff0b3; }
+    .gallery-item:nth-child(3) { background: #ffd6e8; }
+    .gallery-item:nth-child(4) { background: #c8f0d8; }
+    .gallery-item:nth-child(5) { background: #ffd8b0; }
+    .gallery-item:nth-child(6) { background: #b8e8ff; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px;
+      color: rgba(42,26,78,0.35);
+    }
+    .gallery-placeholder-icon { font-size: 40px; line-height: 1; }
+    .gallery-placeholder-text { font-family: 'Nunito', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+
+    /* EVENTS */
+    .events { background: #F5B731; }
+    .events-inner { max-width: 1100px; margin: 0 auto; }
+    .events .section-label { color: #2a1a4e; opacity: 0.6; }
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 40px; }
+    .event-card {
+      background: white;
+      border: 3px solid #2a1a4e;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 5px 5px 0 #2a1a4e;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .event-card:hover { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 #2a1a4e; }
+    .event-date {
+      display: inline-block;
+      background: #7B5CF5;
+      color: white;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 13px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 2px solid #2a1a4e;
+      margin-bottom: 14px;
+    }
+    .event-card h3 { font-family: 'Fredoka One', sans-serif; font-size: 22px; margin-bottom: 8px; }
+    .event-card p { font-size: 15px; color: #5a4a7a; line-height: 1.6; }
+    .event-badge {
+      display: inline-block;
+      background: #F5B731;
+      border: 2px solid #2a1a4e;
+      border-radius: 999px;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 12px;
+      padding: 3px 12px;
+      margin-top: 12px;
+    }
+
+    /* COMMISSIONS */
+    .commissions {
+      background: #2a1a4e;
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .commissions-inner { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+    .commissions .section-title { color: white; margin-bottom: 20px; }
+    .commissions-body { font-size: 18px; line-height: 1.8; color: rgba(255,255,255,0.8); margin-bottom: 36px; }
+    .commissions-steps { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin: 36px 0; }
+    .step {
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 20px 24px;
+      flex: 1 1 140px;
+      max-width: 200px;
+      text-align: center;
+    }
+    .step-num {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 40px;
+      color: #F5B731;
+      line-height: 1;
+    }
+    .step-text { font-size: 14px; color: rgba(255,255,255,0.75); margin-top: 6px; font-weight: 600; }
+
+    /* FAQ */
+    .faq { background: #FDF8EE; }
+    .faq-inner { max-width: 800px; margin: 0 auto; }
+    .faq-item {
+      border: 3px solid #2a1a4e;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: 3px 3px 0 #2a1a4e;
+      transition: box-shadow 0.2s;
+    }
+    .faq-item.open { box-shadow: 5px 5px 0 #7B5CF5; border-color: #7B5CF5; }
+    .faq-q {
+      padding: 20px 24px;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      background: white;
+      transition: background 0.2s;
+    }
+    .faq-item.open .faq-q { background: #7B5CF5; color: white; }
+    .faq-chevron {
+      font-size: 20px;
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s;
+      padding: 0 24px;
+      background: white;
+      font-size: 16px;
+      line-height: 1.8;
+      color: #5a4a7a;
+    }
+    .faq-a.open { max-height: 300px; padding: 16px 24px 24px; }
+
+    /* FOOTER */
+    .footer {
+      background: #2a1a4e;
+      color: white;
+      padding: 60px 40px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .footer-logo { height: 60px; margin-bottom: 24px; filter: brightness(0) invert(1); }
+    .footer-tagline { font-size: 16px; color: rgba(255,255,255,0.6); margin-bottom: 32px; }
+    .footer-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+    .footer-link {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 16px;
+      color: white;
+      text-decoration: none;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.2);
+      padding: 10px 24px;
+      border-radius: 999px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .footer-link:hover { background: #7B5CF5; transform: translateY(-2px); }
+    .footer-instagram { background: #F5B731; color: #2a1a4e; border-color: #F5B731; }
+    .footer-instagram:hover { background: #ffca40; }
+    .footer-copy { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 16px; }
+
+    /* SUNBURST DIVIDER */
+    .sunburst-divider {
+      height: 220px;
+      background-image: url('uploads/retro-sunny-background-groovy-hippie-sun-abstract-hand-drawn-doodle-sunshine-shapes-trendy-childishly-sun-contemporary-summer-banner-vector-template-poster_399998-8977.jpg');
+      background-size: cover;
+      background-position: center;
+      border-top: 3px solid #2a1a4e;
+      border-bottom: 3px solid #2a1a4e;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sunburst-text {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(24px, 4vw, 52px);
+      color: #2a1a4e;
+      text-shadow: 3px 3px 0 rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    @media (max-width: 768px) {
+      .nav { padding: 12px 20px; }
+      .nav-links a { font-size: 13px; padding: 5px 12px; }
+      section { padding: 60px 24px; }
+      .about-inner { grid-template-columns: 1fr; gap: 32px; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding: 60px 24px; }
+    }
+
+    /* TWEAKS PANEL */
+    #tweaks-panel {
+      display: none;
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: white;
+      border: 3px solid #2a1a4e;
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 6px 6px 0 #2a1a4e;
+      z-index: 1000;
+      min-width: 240px;
+      font-family: 'Nunito', sans-serif;
+    }
+    #tweaks-panel h4 { font-family: 'Fredoka One', sans-serif; font-size: 18px; margin-bottom: 14px; color: #7B5CF5; }
+    .tweak-row { margin-bottom: 12px; }
+    .tweak-row label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #2a1a4e; }
+    .tweak-row select, .tweak-row input[type=range] { width: 100%; }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<div id="tweaks-panel">
+  <h4>✦ Tweaks</h4>
+  <div class="tweak-row">
+    <label>Hero background</label>
+    <select id="tw-hero-bg">
+      <option value="#FDF8EE">Cream (default)</option>
+      <option value="#e8e0ff">Soft purple</option>
+      <option value="#fff0b3">Sunny yellow</option>
+    </select>
+  </div>
+  <div class="tweak-row">
+    <label>Animation speed</label>
+    <select id="tw-anim">
+      <option value="1">Normal</option>
+      <option value="2">Slower (chill)</option>
+      <option value="0.5">Faster (hyper)</option>
+    </select>
+  </div>
+  <div class="tweak-row">
+    <label>Font style</label>
+    <select id="tw-font">
+      <option value="'Fredoka One', sans-serif">Fredoka (default)</option>
+      <option value="'Georgia', serif">Georgia (classic)</option>
+      <option value="'Courier New', monospace">Courier (quirky)</option>
+    </select>
+  </div>
+</div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "heroBg": "#FDF8EE",
+  "animSpeed": "1",
+  "headingFont": "'Fredoka One', sans-serif"
+}/*EDITMODE-END*/;
+
+// Sparkle SVG
+const Sparkle = ({ size = 24, color = "#F5B731", style = {} }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={style}>
+    <path d="M12 2 L13.5 10.5 L22 12 L13.5 13.5 L12 22 L10.5 13.5 L2 12 L10.5 10.5 Z"/>
+  </svg>
+);
+
+// Wiggle star
+const WiggleStar = ({ size, color, style }) => (
+  <div style={{ animation: `sparkle ${2 + Math.random()}s ease-in-out infinite`, ...style }}>
+    <Sparkle size={size} color={color} />
+  </div>
+);
+
+function useScrollFadeIn() {
+  const ref = useRef();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { el.classList.add('visible'); obs.disconnect(); } },
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return ref;
+}
+
+function FadeIn({ children, delay = 0 }) {
+  const ref = useScrollFadeIn();
+  return (
+    <div ref={ref} className="fade-in" style={{ transitionDelay: `${delay}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+const galleryItems = [
+  { bg: "#e0d4ff", label: "mug", shape: "mug" },
+  { bg: "#fff0b3", label: "bowl", shape: "bowl" },
+  { bg: "#ffd6e8", label: "vase", shape: "vase" },
+  { bg: "#c8f0d8", label: "plate", shape: "plate" },
+  { bg: "#ffd8b0", label: "mug", shape: "mug" },
+  { bg: "#b8e8ff", label: "cup + saucer", shape: "cup" },
+];
+
+const events = [
+  {
+    date: "May 2, 2025",
+    name: "Loudon Spring Market",
+    location: "Loudon, TN",
+    desc: "Come say hi at our booth! We'll have a selection of mugs, bowls, and one-of-a-kind pieces.",
+    upcoming: true,
+  },
+];
+
+const faqs = [
+  { q: "Are all pieces truly one-of-a-kind?", a: "Yes! Because everything is handmade, no two pieces are exactly the same — different glazing, slight variations in shape, unique little quirks. That's part of the charm." },
+  { q: "What does 'seconds' mean in ceramics?", a: "In pottery, 'seconds' are pieces with small imperfections — a slightly uneven rim, a glaze drip, a wobbly foot. They're fully functional and beautiful; they just didn't make the 'A-grade' cut. We actually celebrate these." },
+  { q: "Do you take custom or commission orders?", a: "Yes! We love making pieces for specific people or occasions. Reach out via email or Instagram DM to get the conversation started." },
+  { q: "How do I care for handmade ceramics?", a: "Most of our pieces are dishwasher-safe, but hand washing is always gentler. Avoid sudden temperature changes (like going from freezer to oven)." },
+  { q: "Do you ship?", a: "We're primarily a market/pop-up studio right now, but we can arrange shipping for commissions. DM us!" },
+];
+
+function FAQItem({ q, a }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`faq-item ${open ? 'open' : ''}`}>
+      <div className="faq-q" onClick={() => setOpen(!open)}>
+        {q}
+        <span className="faq-chevron">▼</span>
+      </div>
+      <div className={`faq-a ${open ? 'open' : ''}`}>{a}</div>
+    </div>
+  );
+}
+
+function App() {
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+
+  // Tweaks panel integration
+  useEffect(() => {
+    function handleMsg(e) {
+      if (e.data?.type === '__activate_edit_mode') {
+        document.getElementById('tweaks-panel').style.display = 'block';
+      }
+      if (e.data?.type === '__deactivate_edit_mode') {
+        document.getElementById('tweaks-panel').style.display = 'none';
+      }
+    }
+    window.addEventListener('message', handleMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+    // Wire tweak controls
+    const heroBgSel = document.getElementById('tw-hero-bg');
+    const animSel = document.getElementById('tw-anim');
+    const fontSel = document.getElementById('tw-font');
+    if (heroBgSel) heroBgSel.addEventListener('change', (e) => {
+      document.querySelector('.hero').style.background = e.target.value;
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { heroBg: e.target.value } }, '*');
+    });
+    if (animSel) animSel.addEventListener('change', (e) => {
+      document.querySelectorAll('[style*="animation"]').forEach(el => {
+        el.style.animationDuration = `${parseFloat(e.target.value) * 4}s`;
+      });
+    });
+    if (fontSel) fontSel.addEventListener('change', (e) => {
+      document.querySelectorAll('.section-title, .hero-tagline').forEach(el => {
+        el.style.fontFamily = e.target.value;
+      });
+    });
+
+    return () => window.removeEventListener('message', handleMsg);
+  }, []);
+
+  return (
+    <>
+      {/* NAV */}
+      <nav className="nav">
+        <div className="nav-logo">
+          <img src="uploads/logo long.png" alt="Seconds Ceramics" />
+        </div>
+        <div className="nav-links">
+          <a href="#about">About</a>
+          <a href="#gallery">Work</a>
+          <a href="#events">Events</a>
+          <a href="#commissions">Commissions</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </nav>
+
+      {/* ANNOUNCEMENT */}
+      <div className="announcement">
+        <div className="ticker-wrap">
+          <div className="ticker-item">
+            ✦ Come find us at the <strong>Loudon Spring Market</strong> on May 2!
+            <span className="ticker-star">✦</span>
+            Handmade, slightly imperfect, made with whimsy
+            <span className="ticker-star">✦</span>
+            seconds.ceramics on Instagram
+            <span className="ticker-star">✦</span>
+            Come find us at the <strong>Loudon Spring Market</strong> on May 2!
+            <span className="ticker-star">✦</span>
+            Handmade, slightly imperfect, made with whimsy
+            <span className="ticker-star">✦</span>
+            seconds.ceramics on Instagram
+            <span className="ticker-star">✦</span>
+          </div>
+        </div>
+      </div>
+
+      {/* HERO */}
+      <section className="hero" style={{ background: tweaks.heroBg }}>
+        {/* Floating color blobs */}
+        <div className="floaty-circle" style={{ width: 320, height: 320, background: '#7B5CF5', opacity: 0.07, top: -80, right: -60, animationDelay: '0s' }} />
+        <div className="floaty-circle" style={{ width: 200, height: 200, background: '#F5B731', opacity: 0.1, bottom: 40, left: -60, animationDelay: '1.5s' }} />
+        <div className="floaty-circle" style={{ width: 120, height: 120, background: '#ff6b8a', opacity: 0.08, top: 120, left: '10%', animationDelay: '0.8s' }} />
+
+        {/* Floating sparkles */}
+        <div className="sparkle-deco" style={{ top: '15%', left: '8%', animationDelay: '0s' }}><Sparkle size={32} color="#F5B731" /></div>
+        <div className="sparkle-deco" style={{ top: '10%', right: '12%', animationDelay: '0.7s' }}><Sparkle size={48} color="#7B5CF5" /></div>
+        <div className="sparkle-deco" style={{ bottom: '20%', left: '15%', animationDelay: '1.2s' }}><Sparkle size={24} color="#ff6b8a" /></div>
+        <div className="sparkle-deco" style={{ bottom: '15%', right: '8%', animationDelay: '0.4s' }}><Sparkle size={40} color="#F5B731" /></div>
+        <div className="sparkle-deco" style={{ top: '40%', right: '5%', animationDelay: '1.8s' }}><Sparkle size={20} color="#3CB371" /></div>
+
+        <img
+          src="uploads/favicon.png"
+          alt="Seconds Ceramics logo"
+          className="hero-logo"
+        />
+        <h1 className="hero-tagline">
+          Playful, handmade ceramics<br/>
+          that <span className="accent">embrace</span> the <span className="accent2">imperfect</span>
+        </h1>
+        <p className="hero-sub">
+          A two-person studio making joyful, slightly wonky pieces by hand — no two exactly the same.
+        </p>
+        <div className="hero-cta">
+          <a href="#gallery" className="btn btn-purple">See our work</a>
+          <a href="#commissions" className="btn btn-yellow">Request a commission</a>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section className="about" id="about">
+        {/* Decorative sparkles */}
+        <div className="sparkle-deco" style={{ top: 30, right: 80, animationDelay: '0.3s' }}><Sparkle size={36} color="rgba(255,255,255,0.3)" /></div>
+        <div className="sparkle-deco" style={{ bottom: 40, left: 60, animationDelay: '1.1s' }}><Sparkle size={28} color="#F5B731" /></div>
+        <div className="about-inner">
+          <FadeIn>
+            <div>
+              <div className="section-label">✦ Who we are</div>
+              <h2 className="section-title">Two people, a wheel, and a whole lot of joy</h2>
+              <div className="about-body">
+                <p>Seconds Ceramics is a small, two-person studio making joyful, slightly wonky pieces by hand. What started as a pottery class in November 2024 turned into an ongoing excuse to keep creating together.</p>
+                <p>We make ceramics in our free time, which means things stay experimental, relaxed, and a little unpredictable.</p>
+                <p>We're named after the pottery tradition of selling "seconds" — pieces that are slightly imperfect, often sold at a discount. We loved the idea of building something around that spirit from the start.</p>
+              </div>
+            </div>
+          </FadeIn>
+          <FadeIn delay={150}>
+            <div className="about-callout">
+              <span className="quote-mark">"</span>
+              It will look handmade because it IS handmade.
+              <div style={{ marginTop: 16, fontSize: 15, fontFamily: "'Nunito', sans-serif", fontWeight: 700, opacity: 0.6 }}>— our pottery teacher</div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* SUNBURST DIVIDER */}
+      <div className="sunburst-divider">
+        <div className="sunburst-text">No two pieces exactly the same — and that's kind of the point ✦</div>
+      </div>
+
+      {/* GALLERY */}
+      <section className="gallery" id="gallery">
+        <div className="gallery-inner">
+          <FadeIn>
+            <div className="gallery-header">
+              <div>
+                <div className="section-label">✦ Our work</div>
+                <h2 className="section-title">Take a look</h2>
+              </div>
+              <a href="https://www.instagram.com/seconds.ceramics" target="_blank" className="btn btn-purple" style={{ fontSize: 15 }}>See more on Instagram</a>
+            </div>
+          </FadeIn>
+          <div className="gallery-grid">
+            {galleryItems.map((item, i) => (
+              <FadeIn key={i} delay={i * 80}>
+                <div className="gallery-item" style={{ background: item.bg }}>
+                  <div className="gallery-placeholder">
+                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" style={{ opacity: 0.35 }}>
+                      {item.shape === 'mug' && <>
+                        <rect x="10" y="22" width="38" height="34" rx="6" fill="#2a1a4e"/>
+                        <path d="M48 30 Q62 30 62 42 Q62 54 48 54" stroke="#2a1a4e" strokeWidth="5" fill="none" strokeLinecap="round"/>
+                        <rect x="10" y="22" width="38" height="8" rx="3" fill="#2a1a4e" opacity="0.4"/>
+                      </>}
+                      {item.shape === 'bowl' && <>
+                        <path d="M8 30 Q8 58 36 58 Q64 58 64 30 Z" fill="#2a1a4e"/>
+                        <rect x="22" y="58" width="28" height="6" rx="3" fill="#2a1a4e" opacity="0.5"/>
+                        <ellipse cx="36" cy="30" rx="28" ry="8" fill="#2a1a4e" opacity="0.3"/>
+                      </>}
+                      {item.shape === 'vase' && <>
+                        <path d="M28 14 Q20 24 18 38 Q16 52 24 58 Q30 62 36 62 Q42 62 48 58 Q56 52 54 38 Q52 24 44 14 Z" fill="#2a1a4e"/>
+                        <rect x="26" y="10" width="20" height="6" rx="3" fill="#2a1a4e" opacity="0.5"/>
+                      </>}
+                      {item.shape === 'plate' && <>
+                        <ellipse cx="36" cy="44" rx="30" ry="10" fill="#2a1a4e"/>
+                        <ellipse cx="36" cy="40" rx="30" ry="10" fill="#2a1a4e" opacity="0.7"/>
+                        <ellipse cx="36" cy="40" rx="18" ry="6" fill="#2a1a4e" opacity="0.4"/>
+                      </>}
+                      {item.shape === 'cup' && <>
+                        <rect x="14" y="26" width="30" height="28" rx="5" fill="#2a1a4e"/>
+                        <path d="M44 32 Q56 32 56 42 Q56 52 44 52" stroke="#2a1a4e" strokeWidth="4" fill="none" strokeLinecap="round"/>
+                        <ellipse cx="42" cy="58" rx="20" ry="5" fill="#2a1a4e" opacity="0.4"/>
+                      </>}
+                    </svg>
+                    <div style={{ fontFamily: 'monospace', fontSize: 11, opacity: 0.4, letterSpacing: 1, textTransform: 'uppercase', fontWeight: 700 }}>{item.label}</div>
+                    <div style={{ fontFamily: 'monospace', fontSize: 9, opacity: 0.25, marginTop: 2 }}>[drop photo here]</div>
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+          
+        </div>
+      </section>
+
+      {/* EVENTS */}
+      <section className="events" id="events">
+        <div className="events-inner">
+          <FadeIn>
+            <div className="section-label">✦ Find us IRL</div>
+            <h2 className="section-title">Upcoming events</h2>
+          </FadeIn>
+          <div className="events-grid">
+            {events.map((ev, i) => (
+              <FadeIn key={i} delay={i * 100}>
+                <div className="event-card">
+                  <div className="event-date">📅 {ev.date}</div>
+                  <h3>{ev.name}</h3>
+                  <p>📍 {ev.location}</p>
+                  <p style={{ marginTop: 8 }}>{ev.desc}</p>
+                  {ev.upcoming && <div className="event-badge">✦ Upcoming</div>}
+                </div>
+              </FadeIn>
+            ))}
+            <FadeIn delay={100}>
+              <div className="event-card" style={{ background: '#f7f0ff', borderStyle: 'dashed', boxShadow: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 12 }}>
+                <div style={{ fontSize: 36 }}>📬</div>
+                <p style={{ fontFamily: "'Fredoka One', sans-serif", fontSize: 18 }}>More markets coming soon!</p>
+                <p style={{ fontSize: 14, color: '#7B5CF5' }}>Follow us on Instagram for announcements</p>
+                <a href="https://www.instagram.com/seconds.ceramics" target="_blank" className="btn btn-purple" style={{ fontSize: 14, padding: '10px 24px', marginTop: 8 }}>@seconds.ceramics</a>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* COMMISSIONS */}
+      <section className="commissions" id="commissions">
+        <div className="sparkle-deco" style={{ top: 40, left: '15%', animationDelay: '0s' }}><Sparkle size={40} color="rgba(245,183,49,0.4)" /></div>
+        <div className="sparkle-deco" style={{ bottom: 40, right: '10%', animationDelay: '1.3s' }}><Sparkle size={32} color="rgba(123,92,245,0.4)" /></div>
+        <div className="commissions-inner">
+          <FadeIn>
+            <div className="section-label" style={{ color: '#F5B731' }}>✦ Custom orders</div>
+            <h2 className="section-title">Want something made just for you?</h2>
+            <p className="commissions-body">
+              We love making pieces for specific people, special occasions, and thoughtful gifts. Tell us what you have in mind — size, colour, vibe — and we'll make it happen (with a little handmade unpredictability built in).
+            </p>
+          </FadeIn>
+          <FadeIn delay={100}>
+            <div className="commissions-steps">
+              <div className="step">
+                <div className="step-num">1</div>
+                <div className="step-text">Reach out via email or DM</div>
+              </div>
+              <div className="step">
+                <div className="step-num">2</div>
+                <div className="step-text">We chat about your vision</div>
+              </div>
+              <div className="step">
+                <div className="step-num">3</div>
+                <div className="step-text">We make it (slightly wonky)</div>
+              </div>
+              <div className="step">
+                <div className="step-num">4</div>
+                <div className="step-text">You love it forever</div>
+              </div>
+            </div>
+          </FadeIn>
+          <FadeIn delay={200}>
+            <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a href="mailto:secondsceramics@gmail.com" className="btn btn-yellow">Email us</a>
+              <a href="https://www.instagram.com/seconds.ceramics" target="_blank" className="btn btn-white">DM on Instagram</a>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="faq" id="faq">
+        <div className="faq-inner">
+          <FadeIn>
+            <div className="section-label">✦ Questions</div>
+            <h2 className="section-title" style={{ marginBottom: 40 }}>Frequently asked</h2>
+          </FadeIn>
+          {faqs.map((faq, i) => (
+            <FadeIn key={i} delay={i * 60}>
+              <FAQItem q={faq.q} a={faq.a} />
+            </FadeIn>
+          ))}
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        <div className="sparkle-deco" style={{ top: 30, left: '20%', animationDelay: '0.5s' }}><Sparkle size={28} color="rgba(245,183,49,0.3)" /></div>
+        <div className="sparkle-deco" style={{ top: 50, right: '18%', animationDelay: '1.2s' }}><Sparkle size={20} color="rgba(123,92,245,0.3)" /></div>
+        <img src="uploads/logo long.png" alt="Seconds Ceramics" className="footer-logo" />
+        <p className="footer-tagline">Handmade, slightly imperfect, and made with whimsy.</p>
+        <div className="footer-links">
+          <a href="https://www.instagram.com/seconds.ceramics" target="_blank" className="footer-link footer-instagram">Instagram ↗</a>
+          <a href="mailto:secondsceramics@gmail.com" className="footer-link">secondsceramics@gmail.com</a>
+        </div>
+        <p className="footer-copy">© 2025 Seconds Ceramics. Made with love and questionable symmetry.</p>
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
